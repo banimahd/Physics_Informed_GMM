@@ -1,3 +1,4 @@
+# app.py
 import streamlit as st
 import numpy as np
 import pandas as pd
@@ -164,29 +165,37 @@ def plot_data(ax, outputs_asb14, outputs_kaah15):
 def process_excel_file(df, params_asb14, params_kaah15):
     results_asb14 = []
     results_kaah15 = []
-    for i in range(len(df)):
-        row = df.iloc[i]
-        oa, ok = call_back_excel(float(row[0]), float(row[1]), float(row[2]), int(row[3]),
-                                 params_asb14, params_kaah15)
+    
+    data = df.values
+    
+    for i in range(len(data)):
+        row = data[i]
+        mw = float(row[0])
+        vs30 = float(row[1])
+        rjb = float(row[2])
+        fm = int(row[3])
+        
+        oa, ok = call_back_excel(mw, vs30, rjb, fm, params_asb14, params_kaah15)
         results_asb14.append(oa)
         results_kaah15.append(ok)
+    
     return results_asb14, results_kaah15
 
 
 def main():
-    st.title("🏗️ Physics-informed GMM")
+    st.title("Physics-informed GMM")
     
     with st.spinner("Loading PINN models..."):
         params_asb14, params_kaah15 = load_pinn_models()
     
     with st.sidebar:
-        st.header("📥 Inputs")
+        st.header("Inputs")
         mw = st.number_input("Mw", min_value=4.0, max_value=7.8, value=6.5, step=0.1)
         rjb = st.number_input("RJB (km)", min_value=0.1, max_value=200.0, value=30.0, step=0.1)
         vs30 = st.number_input("VS30 (m/s)", min_value=131.0, max_value=1380.0, value=360.0, step=10.0)
         fm = st.selectbox("FM", options=['Normal', 'Reverse', 'Strike Slip'], index=0)
         
-        if st.button("🚀 Plot", type="primary", use_container_width=True):
+        if st.button("Plot", type="primary", use_container_width=True):
             fm_map = {'Normal': 1, 'Reverse': 2, 'Strike Slip': 3}
             fm_val = fm_map[fm]
             with st.spinner("Calculating..."):
@@ -202,8 +211,8 @@ def main():
     col1, col2 = st.columns([0.4, 0.6])
     
     with col1:
-        st.subheader("📤 Outputs")
-        st.markdown("### 🔵 PINN_ASB14")
+        st.subheader("Outputs")
+        st.markdown("### PINN_ASB14")
         col_a1, col_a2 = st.columns(2)
         with col_a1:
             pga_asb14 = st.session_state.get('pga_asb14', 0)
@@ -212,7 +221,7 @@ def main():
             pgv_asb14 = st.session_state.get('pgv_asb14', 0)
             st.metric("PGV (cm/s)", f"{pgv_asb14:.3f}")
         
-        st.markdown("### 🔴 PINN_KAAH15")
+        st.markdown("### PINN_KAAH15")
         col_k1, col_k2 = st.columns(2)
         with col_k1:
             pga_kaah15 = st.session_state.get('pga_kaah15', 0)
@@ -222,10 +231,10 @@ def main():
             st.metric("PGV (cm/s)", f"{pgv_kaah15:.3f}")
         
         st.markdown("---")
-        st.subheader("📁 Excel Processor")
+        st.subheader("Excel Processor")
         uploaded_file = st.file_uploader("Upload Excel file", type=['xlsx', 'xls'])
         if uploaded_file is not None:
-            df = pd.read_excel(uploaded_file)
+            df = pd.read_excel(uploaded_file, header=None)
             st.write(f"Rows: {len(df)}")
             if st.button("Process Excel", use_container_width=True):
                 with st.spinner("Processing..."):
@@ -246,14 +255,14 @@ def main():
                             df_asb14.to_excel(writer, sheet_name='Results_ASB14', index=False)
                             df_kaah15.to_excel(writer, sheet_name='Results_KAAH15', index=False)
                         st.download_button(
-                            label="📥 Download Results",
+                            label="Download Results",
                             data=output.getvalue(),
                             file_name="results.xlsx",
                             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                         )
     
     with col2:
-        st.subheader("📈 PSa vs Period")
+        st.subheader("PSa vs Period")
         fig, ax = plt.subplots(figsize=(10, 6), dpi=100)
         fig.patch.set_facecolor('#fafafa')
         fig.subplots_adjust(left=0.10, bottom=0.15, right=0.95, top=0.92)
