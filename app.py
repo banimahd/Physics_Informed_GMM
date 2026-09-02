@@ -9,18 +9,28 @@ import warnings
 warnings.filterwarnings('ignore')
 
 
-st.set_page_config(page_title="Physics-informed GMM", layout="wide")
+st.set_page_config(page_title="PINN-GMM: Ground Motion Predictor", layout="wide")
 
 
 # Custom CSS
 st.markdown("""
 <style>
     .main-title {
-        font-size: 2.5rem !important;
+        font-size: 3.0rem !important;
         font-weight: 700 !important;
         color: #1a1a2e !important;
         text-align: center !important;
-        padding-bottom: 0.5rem !important;
+        padding-bottom: 0rem !important;
+        margin-bottom: 0rem !important;
+        letter-spacing: -0.5px !important;
+    }
+    .sub-title {
+        text-align: center !important;
+        font-size: 1.1rem !important;
+        color: #666666 !important;
+        margin-top: -0.5rem !important;
+        margin-bottom: 0.5rem !important;
+        font-weight: 400 !important;
     }
     .section-header {
         font-size: 1.3rem !important;
@@ -210,18 +220,14 @@ def plot_data(ax, outputs_asb14, outputs_kaah15):
     ax.loglog(periods, y_asb14, 'b-', linewidth=2.5, label='PINN$_{ASB14}$')
     ax.loglog(periods, y_kaah15, 'r-', linewidth=2.5, label='PINN$_{KAAH15}$')
 
-    # Legend font size increased
     ax.legend(loc='best', frameon=False, fontsize=18)
 
-    # Axis labels with larger font
     ax.set_xlabel('T (s)', fontsize=24, fontweight='bold')
     ax.set_ylabel('PSa (cm/s²)', fontsize=24, fontweight='bold')
 
-    # X-axis ticks with larger font
     ax.set_xticks([0.03, 0.1, 1, 4])
     ax.set_xticklabels(['0.03', '0.1', '1', '4'], fontsize=20)
 
-    # Y-axis tick font size
     ax.tick_params(axis='y', labelsize=20)
 
     all_values = np.concatenate([y_asb14, y_kaah15])
@@ -275,7 +281,9 @@ def process_excel_file(df, params_asb14, params_kaah15):
 
 
 def main():
-    st.markdown('<p class="main-title">Physics-informed GMM</p>', unsafe_allow_html=True)
+    # Title and Subtitle
+    st.markdown('<p class="main-title">PINN-GMM</p>', unsafe_allow_html=True)
+    st.markdown('<p class="sub-title">Physics-Informed Ground Motion Predictor</p>', unsafe_allow_html=True)
 
     with st.spinner("Loading PINN models..."):
         params_asb14, params_kaah15 = load_pinn_models()
