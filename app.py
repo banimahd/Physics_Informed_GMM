@@ -9,7 +9,7 @@ import warnings
 warnings.filterwarnings('ignore')
 
 
-st.set_page_config(page_title="PINN-GMM: Physics-Informed Neural Network Ground Motion Model", layout="wide")
+st.set_page_config(page_title="PINN-GMM: Physics-Informed Ground Motion Model", layout="wide")
 
 
 # Custom CSS
