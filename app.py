@@ -12,88 +12,6 @@ warnings.filterwarnings('ignore')
 st.set_page_config(page_title="Physics-informed GMM", layout="wide")
 
 
-# Custom CSS for better font sizes and overall appearance
-st.markdown("""
-<style>
-    /* Main title */
-    .main-title {
-        font-size: 2.5rem !important;
-        font-weight: 700 !important;
-        color: #1a1a2e !important;
-        text-align: center !important;
-        padding-bottom: 0.5rem !important;
-    }
-    /* Section headers */
-    .section-header {
-        font-size: 1.3rem !important;
-        font-weight: 600 !important;
-        color: #16213e !important;
-        margin-top: 0.5rem !important;
-        margin-bottom: 0.5rem !important;
-    }
-    /* Input labels */
-    .input-label {
-        font-size: 1.0rem !important;
-        font-weight: 500 !important;
-        color: #0f3460 !important;
-    }
-    /* Metric labels */
-    .metric-label {
-        font-size: 0.9rem !important;
-        font-weight: 500 !important;
-        color: #555 !important;
-    }
-    .metric-value {
-        font-size: 1.8rem !important;
-        font-weight: 700 !important;
-        color: #1a1a2e !important;
-    }
-    /* Model names */
-    .model-name-asb14 {
-        font-size: 1.2rem !important;
-        font-weight: 700 !important;
-        color: #1565C0 !important;
-    }
-    .model-name-kaah15 {
-        font-size: 1.2rem !important;
-        font-weight: 700 !important;
-        color: #C62828 !important;
-    }
-    /* Sidebar */
-    .stSidebar .stMarkdown h1 {
-        font-size: 1.5rem !important;
-    }
-    .stSidebar .stMarkdown h2 {
-        font-size: 1.2rem !important;
-    }
-    .stSidebar .stNumberInput label {
-        font-size: 1.0rem !important;
-        font-weight: 500 !important;
-    }
-    /* Credit footer */
-    .credit-text {
-        font-size: 0.85rem !important;
-        color: #888 !important;
-        text-align: center !important;
-        margin-top: 1.5rem !important;
-        padding-top: 0.5rem !important;
-        border-top: 1px solid #eee !important;
-    }
-    /* Plot button */
-    .stButton button {
-        font-size: 1.1rem !important;
-        font-weight: 600 !important;
-        padding: 0.5rem 2rem !important;
-    }
-    /* Download button */
-    .stDownloadButton button {
-        font-size: 0.9rem !important;
-        font-weight: 500 !important;
-    }
-</style>
-""", unsafe_allow_html=True)
-
-
 class PINNModel(nn.Module):
     def __init__(self):
         super(PINNModel, self).__init__()
@@ -219,10 +137,10 @@ def plot_data(ax, outputs_asb14, outputs_kaah15):
     ax.loglog(periods, y_asb14, 'b-', linewidth=2.5, label='PINN_ASB14')
     ax.loglog(periods, y_kaah15, 'r-', linewidth=2.5, label='PINN_KAAH15')
     ax.legend(loc='best', frameon=False, fontsize=12)
-    ax.set_xlabel('T (s)', fontsize=16, fontweight='bold')
-    ax.set_ylabel('PSa (cm/s²)', fontsize=16, fontweight='bold')
+    ax.set_xlabel('T (s)', fontsize=18, fontweight='bold')
+    ax.set_ylabel('PSa (cm/s²)', fontsize=18, fontweight='bold')
     ax.set_xticks([0.03, 0.1, 1, 4])
-    ax.set_xticklabels(['0.03', '0.1', '1', '4'], fontsize=12)
+    ax.set_xticklabels(['0.03', '0.1', '1', '4'], fontsize=14)
     ax.set_xlim(0.03, 4)
     all_values = np.concatenate([y_asb14, y_kaah15])
     all_values = all_values[all_values > 1e-10]
@@ -233,10 +151,13 @@ def plot_data(ax, outputs_asb14, outputs_kaah15):
     else:
         ax.set_ylim(1e-4, 10)
     ax.grid(True, which='both', linestyle='--', alpha=0.5, linewidth=0.8)
-    ax.tick_params(labelsize=12)
+    ax.tick_params(labelsize=14)
     for spine in ax.spines.values():
         spine.set_linewidth(1.5)
-    ax.set_facecolor('#f5f5f5')
+    ax.set_facecolor('#f8f9fa')
+            transform=ax.transAxes, fontsize=10, 
+            verticalalignment='bottom', horizontalalignment='right',
+            color='#888888', style='italic')
 
 
 def process_excel_file(df, params_asb14, params_kaah15):
@@ -274,21 +195,19 @@ def process_excel_file(df, params_asb14, params_kaah15):
 
 
 def main():
-    # Title with custom class
-    st.markdown('<p class="main-title">Physics-informed GMM</p>', unsafe_allow_html=True)
+    st.title("Physics-informed GMM")
     
     with st.spinner("Loading PINN models..."):
         params_asb14, params_kaah15 = load_pinn_models()
     
     with st.sidebar:
-        st.markdown('<p class="section-header">📥 Inputs</p>', unsafe_allow_html=True)
-        
+        st.header("Inputs")
         mw = st.number_input("Mw", min_value=4.0, max_value=7.8, value=6.5, step=0.1)
         rjb = st.number_input("RJB (km)", min_value=0.1, max_value=200.0, value=30.0, step=0.1)
         vs30 = st.number_input("VS30 (m/s)", min_value=131.0, max_value=1380.0, value=360.0, step=10.0)
         fm = st.selectbox("FM", options=['Normal', 'Reverse', 'Strike Slip'], index=0)
         
-        if st.button("📊 Plot", type="primary", use_container_width=True):
+        if st.button("Plot", type="primary", use_container_width=True):
             fm_map = {'Normal': 1, 'Reverse': 2, 'Strike Slip': 3}
             fm_val = fm_map[fm]
             with st.spinner("Calculating..."):
@@ -300,59 +219,49 @@ def main():
                 st.session_state['pgv_asb14'] = oa[1]
                 st.session_state['pga_kaah15'] = ok[0]
                 st.session_state['pgv_kaah15'] = ok[1]
-        
-        # Credit in sidebar (bottom)
-        st.markdown("---")
-        st.markdown('<p style="font-size:0.8rem; color:#888; text-align:center; margin-top:1rem;">Made by Amir Banimahd</p>', unsafe_allow_html=True)
     
-    col1, col2 = st.columns([0.35, 0.65])
+    col1, col2 = st.columns([0.4, 0.6])
     
     with col1:
-        st.markdown('<p class="section-header">📤 Outputs</p>', unsafe_allow_html=True)
-        
-        # ASB14
-        st.markdown('<p class="model-name-asb14">PINN_ASB14</p>', unsafe_allow_html=True)
+        st.subheader("Outputs")
+        st.markdown("### PINN_ASB14")
         col_a1, col_a2 = st.columns(2)
         with col_a1:
             pga_asb14 = st.session_state.get('pga_asb14', 0)
-            st.metric("PGA", f"{pga_asb14:.3f}", help="cm/s²")
-            st.caption("cm/s²")
+            st.metric("PGA (cm/s²)", f"{pga_asb14:.3f}")
         with col_a2:
             pgv_asb14 = st.session_state.get('pgv_asb14', 0)
-            st.metric("PGV", f"{pgv_asb14:.3f}", help="cm/s")
-            st.caption("cm/s")
+            st.metric("PGV (cm/s)", f"{pgv_asb14:.3f}")
         
-        # KAAH15
-        st.markdown('<p class="model-name-kaah15">PINN_KAAH15</p>', unsafe_allow_html=True)
+        st.markdown("### PINN_KAAH15")
         col_k1, col_k2 = st.columns(2)
         with col_k1:
             pga_kaah15 = st.session_state.get('pga_kaah15', 0)
-            st.metric("PGA", f"{pga_kaah15:.3f}", help="cm/s²")
-            st.caption("cm/s²")
+            st.metric("PGA (cm/s²)", f"{pga_kaah15:.3f}")
         with col_k2:
             pgv_kaah15 = st.session_state.get('pgv_kaah15', 0)
-            st.metric("PGV", f"{pgv_kaah15:.3f}", help="cm/s")
-            st.caption("cm/s")
+            st.metric("PGV (cm/s)", f"{pgv_kaah15:.3f}")
         
         st.markdown("---")
-        st.markdown('<p class="section-header">📁 Excel Processor</p>', unsafe_allow_html=True)
-        
+        st.subheader("Excel Processor")
         uploaded_file = st.file_uploader("Upload Excel file", type=['xlsx', 'xls'])
         if uploaded_file is not None:
+            # Auto-detect header
             try:
                 df = pd.read_excel(uploaded_file, header=0)
+                # Check if first row is numeric
                 test_row = df.iloc[0].values
                 float(test_row[0])
             except:
                 df = pd.read_excel(uploaded_file, header=None)
             
-            st.caption(f"Rows: {len(df)}")
+            st.write(f"Rows: {len(df)}")
             if st.button("Process Excel", use_container_width=True):
                 with st.spinner("Processing..."):
                     results_asb14, results_kaah15 = process_excel_file(df, params_asb14, params_kaah15)
                     
                     if len(results_asb14) == 0:
-                        st.error("No valid data rows found.")
+                        st.error("No valid data rows found. Please check your file format.")
                     else:
                         param_names = ['PGA', 'PGV', 'PSa_0.030', 'PSa_0.050', 'PSa_0.075', 'PSa_0.100',
                                        'PSa_0.150', 'PSa_0.200', 'PSa_0.250', 'PSa_0.300', 'PSa_0.400',
@@ -360,13 +269,14 @@ def main():
                                        'PSa_2.500', 'PSa_3.000', 'PSa_3.500', 'PSa_4.000']
                         input_names = ['Mw', 'VS30', 'RJB', 'FM']
                         
+                        # Get valid rows
                         valid_data = df.iloc[:len(results_asb14), :4].values
                         
                         df_asb14 = pd.DataFrame(np.hstack([valid_data, np.array(results_asb14)]),
                                                 columns=input_names + param_names)
                         df_kaah15 = pd.DataFrame(np.hstack([valid_data, np.array(results_kaah15)]),
                                                  columns=input_names + param_names)
-                        st.success(f"✅ {len(results_asb14)} rows processed!")
+                        st.success(f"Processing complete! {len(results_asb14)} rows processed.")
                         
                         from io import BytesIO
                         with BytesIO() as output:
@@ -374,18 +284,17 @@ def main():
                                 df_asb14.to_excel(writer, sheet_name='Results_ASB14', index=False)
                                 df_kaah15.to_excel(writer, sheet_name='Results_KAAH15', index=False)
                             st.download_button(
-                                label="📥 Download Results",
+                                label="Download Results",
                                 data=output.getvalue(),
                                 file_name="results.xlsx",
                                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                             )
     
     with col2:
-        st.markdown('<p class="section-header">📈 PSa vs Period</p>', unsafe_allow_html=True)
+        st.subheader("PSa vs Period")
         fig, ax = plt.subplots(figsize=(10, 6), dpi=100)
         fig.patch.set_facecolor('#fafafa')
-        fig.subplots_adjust(left=0.12, bottom=0.15, right=0.95, top=0.92)
-        
+        fig.subplots_adjust(left=0.10, bottom=0.15, right=0.95, top=0.92)
         if st.session_state.get('calculated', False):
             plot_data(ax, st.session_state['oa'], st.session_state['ok'])
         else:
@@ -393,19 +302,22 @@ def main():
                                 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4])
             y_empty = np.ones(len(periods)) * 1e-4
             ax.loglog(periods, y_empty, 'b-', linewidth=0.5, alpha=0.3, label='Ready')
-            ax.set_xlabel('T (s)', fontsize=16, fontweight='bold')
-            ax.set_ylabel('PSa (cm/s²)', fontsize=16, fontweight='bold')
+            ax.set_xlabel('T (s)', fontsize=18, fontweight='bold')
+            ax.set_ylabel('PSa (cm/s²)', fontsize=18, fontweight='bold')
             ax.set_xticks([0.03, 0.1, 1, 4])
-            ax.set_xticklabels(['0.03', '0.1', '1', '4'], fontsize=12)
+            ax.set_xticklabels(['0.03', '0.1', '1', '4'], fontsize=14)
             ax.set_xlim(0.03, 4)
             ax.set_ylim(1e-4, 10)
             ax.grid(True, which='both', linestyle='--', alpha=0.4, linewidth=0.8)
-            ax.tick_params(labelsize=12)
+            ax.tick_params(labelsize=14)
             for spine in ax.spines.values():
                 spine.set_linewidth(1.5)
-            ax.set_facecolor('#f5f5f5')
+            ax.set_facecolor('#f8f9fa')
             ax.legend(loc='best', frameon=False, fontsize=12)
-        
+            ax.text(0.98, 0.02, 'Made by Amir Banimahd', 
+                    transform=ax.transAxes, fontsize=10, 
+                    verticalalignment='bottom', horizontalalignment='right',
+                    color='#888888', style='italic')
         st.pyplot(fig)
 
 
