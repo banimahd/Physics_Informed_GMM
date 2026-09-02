@@ -281,7 +281,7 @@ def process_excel_file(df, params_asb14, params_kaah15):
 
 def main():
     st.markdown('<p class="main-title">PINN-GMM</p>', unsafe_allow_html=True)
-    st.markdown('<p class="sub-title">Physics-Informed Neural Network Ground Motion Model</p>', unsafe_allow_html=True)
+    st.markdown('<p class="sub-title">Physics-Informed Ground Motion Model</p>', unsafe_allow_html=True)
 
     with st.spinner("Loading PINN models..."):
         params_asb14, params_kaah15 = load_pinn_models()
