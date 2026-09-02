@@ -48,6 +48,40 @@ st.markdown("""
         font-size: 0.9rem !important;
         font-weight: 500 !important;
     }
+    /* Fix for dark mode - force text colors */
+    .output-label {
+        color: #333333 !important;
+    }
+    .output-value-blue {
+        color: #1565C0 !important;
+    }
+    .output-value-red {
+        color: #C62828 !important;
+    }
+    .model-name-blue {
+        color: #1565C0 !important;
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        margin-bottom: 0.8rem !important;
+        display: block !important;
+    }
+    .model-name-red {
+        color: #C62828 !important;
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        margin-bottom: 0.8rem !important;
+        display: block !important;
+    }
+    /* Fix for dark mode background */
+    .stApp {
+        background-color: #ffffff !important;
+    }
+    /* Force white background for outputs section */
+    .output-section {
+        background-color: #ffffff !important;
+        padding: 0.5rem !important;
+        border-radius: 0.5rem !important;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -156,7 +190,6 @@ def call_back_excel(mw, vs30, rjb, fm, params_asb14, params_kaah15):
     if count_kaah15 > 0:
         pre_kaah15 = pre_kaah15 / count_kaah15
 
-    # 2 decimal places for display (but keep full precision for calculations)
     pga_asb14 = np.exp(pre_asb14[0]) * 986
     pgv_asb14 = np.exp(pre_asb14[1])
     pga_kaah15 = np.exp(pre_kaah15[0]) * 986
@@ -276,8 +309,9 @@ def main():
     with col1:
         st.markdown('<p class="section-header">📤 Outputs</p>', unsafe_allow_html=True)
 
+        # ASB14 - with extra margin bottom for spacing
         st.markdown(
-            '<p style="font-size:1.2rem; font-weight:700; color:#1565C0;">PINN<sub>ASB14</sub></p>',
+            '<p style="font-size:1.2rem; font-weight:700; color:#1565C0; margin-bottom:1.2rem;">PINN<sub>ASB14</sub></p>',
             unsafe_allow_html=True
         )
 
@@ -287,17 +321,18 @@ def main():
         col_a1, col_a2 = st.columns(2)
         with col_a1:
             st.markdown(
-                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGA (cm/s²) : <span style="font-size:2.0rem; font-weight:700; color:#1565C0;">{pga_asb14:.2f}</span></p>',
+                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333333;">PGA (cm/s²) : <span style="font-size:2.0rem; font-weight:700; color:#1565C0;">{pga_asb14:.2f}</span></p>',
                 unsafe_allow_html=True
             )
         with col_a2:
             st.markdown(
-                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGV (cm/s) : <span style="font-size:2.0rem; font-weight:700; color:#1565C0;">{pgv_asb14:.2f}</span></p>',
+                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333333;">PGV (cm/s) : <span style="font-size:2.0rem; font-weight:700; color:#1565C0;">{pgv_asb14:.2f}</span></p>',
                 unsafe_allow_html=True
             )
 
+        # KAAH15 - with extra margin bottom for spacing
         st.markdown(
-            '<p style="font-size:1.2rem; font-weight:700; color:#C62828;">PINN<sub>KAAH15</sub></p>',
+            '<p style="font-size:1.2rem; font-weight:700; color:#C62828; margin-top:1.5rem; margin-bottom:1.2rem;">PINN<sub>KAAH15</sub></p>',
             unsafe_allow_html=True
         )
 
@@ -307,12 +342,12 @@ def main():
         col_k1, col_k2 = st.columns(2)
         with col_k1:
             st.markdown(
-                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGA (cm/s²) : <span style="font-size:2.0rem; font-weight:700; color:#C62828;">{pga_kaah15:.2f}</span></p>',
+                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333333;">PGA (cm/s²) : <span style="font-size:2.0rem; font-weight:700; color:#C62828;">{pga_kaah15:.2f}</span></p>',
                 unsafe_allow_html=True
             )
         with col_k2:
             st.markdown(
-                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGV (cm/s) : <span style="font-size:2.0rem; font-weight:700; color:#C62828;">{pgv_kaah15:.2f}</span></p>',
+                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333333;">PGV (cm/s) : <span style="font-size:2.0rem; font-weight:700; color:#C62828;">{pgv_kaah15:.2f}</span></p>',
                 unsafe_allow_html=True
             )
 
