@@ -12,10 +12,9 @@ warnings.filterwarnings('ignore')
 st.set_page_config(page_title="Physics-informed GMM", layout="wide")
 
 
-# Custom CSS for better font sizes and colors
+# Custom CSS
 st.markdown("""
 <style>
-    /* Main title */
     .main-title {
         font-size: 2.5rem !important;
         font-weight: 700 !important;
@@ -23,7 +22,6 @@ st.markdown("""
         text-align: center !important;
         padding-bottom: 0.5rem !important;
     }
-    /* Section headers */
     .section-header {
         font-size: 1.3rem !important;
         font-weight: 600 !important;
@@ -31,7 +29,6 @@ st.markdown("""
         margin-top: 0.5rem !important;
         margin-bottom: 0.5rem !important;
     }
-    /* Sidebar */
     .stSidebar .stMarkdown h1 {
         font-size: 1.5rem !important;
     }
@@ -42,22 +39,11 @@ st.markdown("""
         font-size: 1.0rem !important;
         font-weight: 500 !important;
     }
-    /* Credit footer */
-    .credit-text {
-        font-size: 0.85rem !important;
-        color: #888 !important;
-        text-align: center !important;
-        margin-top: 1.5rem !important;
-        padding-top: 0.5rem !important;
-        border-top: 1px solid #eee !important;
-    }
-    /* Plot button */
     .stButton button {
         font-size: 1.1rem !important;
         font-weight: 600 !important;
         padding: 0.5rem 2rem !important;
     }
-    /* Download button */
     .stDownloadButton button {
         font-size: 0.9rem !important;
         font-weight: 500 !important;
@@ -169,14 +155,19 @@ def call_back_excel(mw, vs30, rjb, fm, params_asb14, params_kaah15):
             continue
     if count_kaah15 > 0:
         pre_kaah15 = pre_kaah15 / count_kaah15
-    pga_asb14 = round(np.exp(pre_asb14[0]) * 986, 3)
-    pgv_asb14 = round(np.exp(pre_asb14[1]), 3)
-    pga_kaah15 = round(np.exp(pre_kaah15[0]) * 986, 3)
-    pgv_kaah15 = round(np.exp(pre_kaah15[1]), 3)
+
+    # 2 decimal places for display (but keep full precision for calculations)
+    pga_asb14 = np.exp(pre_asb14[0]) * 986
+    pgv_asb14 = np.exp(pre_asb14[1])
+    pga_kaah15 = np.exp(pre_kaah15[0]) * 986
+    pgv_kaah15 = np.exp(pre_kaah15[1])
+
     psas_asb14 = [round(np.exp(pre_asb14[i]) * 986, 5) for i in range(2, 20)]
     psas_kaah15 = [round(np.exp(pre_kaah15[i]) * 986, 5) for i in range(2, 20)]
+
     output_asb14 = np.array([pga_asb14, pgv_asb14] + psas_asb14)
     output_kaah15 = np.array([pga_kaah15, pgv_kaah15] + psas_kaah15)
+
     return output_asb14, output_kaah15
 
 
@@ -187,15 +178,18 @@ def plot_data(ax, outputs_asb14, outputs_kaah15):
     y_kaah15 = np.array(outputs_kaah15[2:20])
     y_asb14 = np.maximum(y_asb14, 1e-10)
     y_kaah15 = np.maximum(y_kaah15, 1e-10)
+
     ax.clear()
-    ax.loglog(periods, y_asb14, 'b-', linewidth=2.5, label='PINN_ASB14')
-    ax.loglog(periods, y_kaah15, 'r-', linewidth=2.5, label='PINN_KAAH15')
-    ax.legend(loc='best', frameon=False, fontsize=12)
-    ax.set_xlabel('T (s)', fontsize=18, fontweight='bold')
-    ax.set_ylabel('PSa (cm/s²)', fontsize=18, fontweight='bold')
+    ax.loglog(periods, y_asb14, 'b-', linewidth=2.5, label='PINN$_{ASB14}$')
+    ax.loglog(periods, y_kaah15, 'r-', linewidth=2.5, label='PINN$_{KAAH15}$')
+
+    ax.legend(loc='best', frameon=False, fontsize=16)
+    ax.set_xlabel('T (s)', fontsize=22, fontweight='bold')
+    ax.set_ylabel('PSa (cm/s²)', fontsize=22, fontweight='bold')
+
     ax.set_xticks([0.03, 0.1, 1, 4])
-    ax.set_xticklabels(['0.03', '0.1', '1', '4'], fontsize=14)
-    ax.set_xlim(0.03, 4)
+    ax.set_xticklabels(['0.03', '0.1', '1', '4'], fontsize=16)
+
     all_values = np.concatenate([y_asb14, y_kaah15])
     all_values = all_values[all_values > 1e-10]
     if len(all_values) > 0:
@@ -204,20 +198,22 @@ def plot_data(ax, outputs_asb14, outputs_kaah15):
         ax.set_ylim(min_val, max_val)
     else:
         ax.set_ylim(1e-4, 10)
+
     ax.grid(True, which='both', linestyle='--', alpha=0.5, linewidth=0.8)
-    ax.tick_params(labelsize=14)
+    ax.tick_params(labelsize=16)
+
     for spine in ax.spines.values():
         spine.set_linewidth(1.5)
+
     ax.set_facecolor('#f8f9fa')
 
 
 def process_excel_file(df, params_asb14, params_kaah15):
     results_asb14 = []
     results_kaah15 = []
-    
+
     data = df.values
-    
-    # Find start row (skip header if exists)
+
     start_row = 0
     for i in range(min(3, len(data))):
         try:
@@ -227,7 +223,7 @@ def process_excel_file(df, params_asb14, params_kaah15):
         except:
             start_row = i + 1
             continue
-    
+
     for i in range(start_row, len(data)):
         row = data[i]
         try:
@@ -235,31 +231,30 @@ def process_excel_file(df, params_asb14, params_kaah15):
             vs30 = float(row[1])
             rjb = float(row[2])
             fm = int(row[3])
-            
+
             oa, ok = call_back_excel(mw, vs30, rjb, fm, params_asb14, params_kaah15)
             results_asb14.append(oa)
             results_kaah15.append(ok)
         except:
             continue
-    
+
     return results_asb14, results_kaah15
 
 
 def main():
-    # Title
     st.markdown('<p class="main-title">Physics-informed GMM</p>', unsafe_allow_html=True)
-    
+
     with st.spinner("Loading PINN models..."):
         params_asb14, params_kaah15 = load_pinn_models()
-    
+
     with st.sidebar:
         st.markdown('<p class="section-header">📥 Inputs</p>', unsafe_allow_html=True)
-        
+
         mw = st.number_input("Mw", min_value=4.0, max_value=7.8, value=6.5, step=0.1)
         rjb = st.number_input("RJB (km)", min_value=0.1, max_value=200.0, value=30.0, step=0.1)
         vs30 = st.number_input("VS30 (m/s)", min_value=131.0, max_value=1380.0, value=360.0, step=10.0)
         fm = st.selectbox("FM", options=['Normal', 'Reverse', 'Strike Slip'], index=0)
-        
+
         if st.button("📊 Plot", type="primary", use_container_width=True):
             fm_map = {'Normal': 1, 'Reverse': 2, 'Strike Slip': 3}
             fm_val = fm_map[fm]
@@ -272,61 +267,58 @@ def main():
                 st.session_state['pgv_asb14'] = oa[1]
                 st.session_state['pga_kaah15'] = ok[0]
                 st.session_state['pgv_kaah15'] = ok[1]
-        
-        # Credit in sidebar (bottom)
+
         st.markdown("---")
         st.markdown('<p style="font-size:0.8rem; color:#888; text-align:center; margin-top:1rem;">Made by Amir Banimahd</p>', unsafe_allow_html=True)
-    
+
     col1, col2 = st.columns([0.35, 0.65])
-    
+
     with col1:
         st.markdown('<p class="section-header">📤 Outputs</p>', unsafe_allow_html=True)
-        
-        # ASB14 with subscript
+
         st.markdown(
-            '<p style="font-size:1.2rem; font-weight:700; color:#1565C0;">PINN<sub>ASB14</sub></p>', 
+            '<p style="font-size:1.2rem; font-weight:700; color:#1565C0;">PINN<sub>ASB14</sub></p>',
             unsafe_allow_html=True
         )
-        
+
         pga_asb14 = st.session_state.get('pga_asb14', 0)
         pgv_asb14 = st.session_state.get('pgv_asb14', 0)
-        
+
         col_a1, col_a2 = st.columns(2)
         with col_a1:
             st.markdown(
-                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGA (cm/s²) : <span style="font-size:2.0rem; font-weight:700; color:#1565C0;">{pga_asb14:.3f}</span></p>', 
+                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGA (cm/s²) : <span style="font-size:2.0rem; font-weight:700; color:#1565C0;">{pga_asb14:.2f}</span></p>',
                 unsafe_allow_html=True
             )
         with col_a2:
             st.markdown(
-                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGV (cm/s) : <span style="font-size:2.0rem; font-weight:700; color:#1565C0;">{pgv_asb14:.3f}</span></p>', 
+                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGV (cm/s) : <span style="font-size:2.0rem; font-weight:700; color:#1565C0;">{pgv_asb14:.2f}</span></p>',
                 unsafe_allow_html=True
             )
-        
-        # KAAH15 with subscript
+
         st.markdown(
-            '<p style="font-size:1.2rem; font-weight:700; color:#C62828;">PINN<sub>KAAH15</sub></p>', 
+            '<p style="font-size:1.2rem; font-weight:700; color:#C62828;">PINN<sub>KAAH15</sub></p>',
             unsafe_allow_html=True
         )
-        
+
         pga_kaah15 = st.session_state.get('pga_kaah15', 0)
         pgv_kaah15 = st.session_state.get('pgv_kaah15', 0)
-        
+
         col_k1, col_k2 = st.columns(2)
         with col_k1:
             st.markdown(
-                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGA (cm/s²) : <span style="font-size:2.0rem; font-weight:700; color:#C62828;">{pga_kaah15:.3f}</span></p>', 
+                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGA (cm/s²) : <span style="font-size:2.0rem; font-weight:700; color:#C62828;">{pga_kaah15:.2f}</span></p>',
                 unsafe_allow_html=True
             )
         with col_k2:
             st.markdown(
-                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGV (cm/s) : <span style="font-size:2.0rem; font-weight:700; color:#C62828;">{pgv_kaah15:.3f}</span></p>', 
+                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGV (cm/s) : <span style="font-size:2.0rem; font-weight:700; color:#C62828;">{pgv_kaah15:.2f}</span></p>',
                 unsafe_allow_html=True
             )
-        
+
         st.markdown("---")
         st.markdown('<p class="section-header">📁 Excel Processor</p>', unsafe_allow_html=True)
-        
+
         uploaded_file = st.file_uploader("Upload Excel file", type=['xlsx', 'xls'])
         if uploaded_file is not None:
             try:
@@ -335,12 +327,12 @@ def main():
                 float(test_row[0])
             except:
                 df = pd.read_excel(uploaded_file, header=None)
-            
+
             st.caption(f"Rows: {len(df)}")
             if st.button("Process Excel", use_container_width=True):
                 with st.spinner("Processing..."):
                     results_asb14, results_kaah15 = process_excel_file(df, params_asb14, params_kaah15)
-                    
+
                     if len(results_asb14) == 0:
                         st.error("No valid data rows found.")
                     else:
@@ -349,15 +341,15 @@ def main():
                                        'PSa_0.500', 'PSa_0.750', 'PSa_1.000', 'PSa_1.500', 'PSa_2.000',
                                        'PSa_2.500', 'PSa_3.000', 'PSa_3.500', 'PSa_4.000']
                         input_names = ['Mw', 'VS30', 'RJB', 'FM']
-                        
+
                         valid_data = df.iloc[:len(results_asb14), :4].values
-                        
+
                         df_asb14 = pd.DataFrame(np.hstack([valid_data, np.array(results_asb14)]),
                                                 columns=input_names + param_names)
                         df_kaah15 = pd.DataFrame(np.hstack([valid_data, np.array(results_kaah15)]),
                                                  columns=input_names + param_names)
                         st.success(f"✅ {len(results_asb14)} rows processed!")
-                        
+
                         from io import BytesIO
                         with BytesIO() as output:
                             with pd.ExcelWriter(output, engine='openpyxl') as writer:
@@ -369,13 +361,14 @@ def main():
                                 file_name="results.xlsx",
                                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                             )
-    
+
     with col2:
         st.markdown('<p class="section-header">📈 PSa vs Period</p>', unsafe_allow_html=True)
+
         fig, ax = plt.subplots(figsize=(10, 6), dpi=100)
         fig.patch.set_facecolor('#fafafa')
         fig.subplots_adjust(left=0.12, bottom=0.15, right=0.95, top=0.92)
-        
+
         if st.session_state.get('calculated', False):
             plot_data(ax, st.session_state['oa'], st.session_state['ok'])
         else:
@@ -383,19 +376,19 @@ def main():
                                 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4])
             y_empty = np.ones(len(periods)) * 1e-4
             ax.loglog(periods, y_empty, 'b-', linewidth=0.5, alpha=0.3, label='Ready')
-            ax.set_xlabel('T (s)', fontsize=16, fontweight='bold')
-            ax.set_ylabel('PSa (cm/s²)', fontsize=16, fontweight='bold')
+            ax.set_xlabel('T (s)', fontsize=22, fontweight='bold')
+            ax.set_ylabel('PSa (cm/s²)', fontsize=22, fontweight='bold')
             ax.set_xticks([0.03, 0.1, 1, 4])
-            ax.set_xticklabels(['0.03', '0.1', '1', '4'], fontsize=12)
+            ax.set_xticklabels(['0.03', '0.1', '1', '4'], fontsize=16)
             ax.set_xlim(0.03, 4)
             ax.set_ylim(1e-4, 10)
             ax.grid(True, which='both', linestyle='--', alpha=0.4, linewidth=0.8)
-            ax.tick_params(labelsize=12)
+            ax.tick_params(labelsize=16)
             for spine in ax.spines.values():
                 spine.set_linewidth(1.5)
             ax.set_facecolor('#f5f5f5')
-            ax.legend(loc='best', frameon=False, fontsize=12)
-        
+            ax.legend(loc='best', frameon=False, fontsize=16)
+
         st.pyplot(fig)
 
 
