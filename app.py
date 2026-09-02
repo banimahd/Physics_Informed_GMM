@@ -9,44 +9,28 @@ import warnings
 warnings.filterwarnings('ignore')
 
 
-st.set_page_config(page_title="PINN-GMM: Ground Motion Predictor", layout="wide")
+st.set_page_config(page_title="PINN-GMM: Physics-Informed Neural Network Ground Motion Model", layout="wide")
 
 
-# Custom CSS with effects
+# Custom CSS
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
-
     .main-title {
-        font-size: 3.2rem !important;
-        font-weight: 800 !important;
+        font-size: 3.0rem !important;
+        font-weight: 700 !important;
+        color: #1a1a2e !important;
         text-align: center !important;
         padding-bottom: 0rem !important;
         margin-bottom: 0rem !important;
-        letter-spacing: -1px !important;
-        font-family: 'Inter', sans-serif !important;
-        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        text-shadow: 0 0 30px rgba(48, 43, 99, 0.2);
+        letter-spacing: -0.5px !important;
     }
     .sub-title {
         text-align: center !important;
-        font-size: 1.15rem !important;
-        color: #4a4a6a !important;
+        font-size: 1.1rem !important;
+        color: #666666 !important;
         margin-top: -0.3rem !important;
-        margin-bottom: 1.2rem !important;
-        font-weight: 500 !important;
-        font-family: 'Inter', sans-serif !important;
-        letter-spacing: 0.3px !important;
-    }
-    .title-divider {
-        width: 80px;
-        height: 3px;
-        background: linear-gradient(90deg, #302b63, #4a4a8a);
-        margin: 0.2rem auto 0.5rem auto;
-        border-radius: 2px;
+        margin-bottom: 0.5rem !important;
+        font-weight: 400 !important;
     }
     .section-header {
         font-size: 1.3rem !important;
@@ -69,11 +53,6 @@ st.markdown("""
         font-size: 1.1rem !important;
         font-weight: 600 !important;
         padding: 0.5rem 2rem !important;
-        transition: all 0.2s ease !important;
-    }
-    .stButton button:hover {
-        transform: scale(1.02) !important;
-        box-shadow: 0 4px 12px rgba(48, 43, 99, 0.3) !important;
     }
     .stDownloadButton button {
         font-size: 0.9rem !important;
@@ -301,9 +280,7 @@ def process_excel_file(df, params_asb14, params_kaah15):
 
 
 def main():
-    # Title with effects
     st.markdown('<p class="main-title">PINN-GMM</p>', unsafe_allow_html=True)
-    st.markdown('<div class="title-divider"></div>', unsafe_allow_html=True)
     st.markdown('<p class="sub-title">Physics-Informed Neural Network Ground Motion Model</p>', unsafe_allow_html=True)
 
     with st.spinner("Loading PINN models..."):
