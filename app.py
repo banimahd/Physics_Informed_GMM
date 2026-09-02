@@ -155,9 +155,6 @@ def plot_data(ax, outputs_asb14, outputs_kaah15):
     for spine in ax.spines.values():
         spine.set_linewidth(1.5)
     ax.set_facecolor('#f8f9fa')
-            transform=ax.transAxes, fontsize=10, 
-            verticalalignment='bottom', horizontalalignment='right',
-            color='#888888', style='italic')
 
 
 def process_excel_file(df, params_asb14, params_kaah15):
@@ -314,10 +311,6 @@ def main():
                 spine.set_linewidth(1.5)
             ax.set_facecolor('#f8f9fa')
             ax.legend(loc='best', frameon=False, fontsize=12)
-            ax.text(0.98, 0.02, 'Made by Amir Banimahd', 
-                    transform=ax.transAxes, fontsize=10, 
-                    verticalalignment='bottom', horizontalalignment='right',
-                    color='#888888', style='italic')
         st.pyplot(fig)
 
 
