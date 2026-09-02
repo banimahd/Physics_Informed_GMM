@@ -293,13 +293,15 @@ def main():
         
         col_a1, col_a2 = st.columns(2)
         with col_a1:
-            st.markdown(f'<p style="font-size:1.0rem; font-weight:600; color:#1565C0; margin:0;">PGA</p>', unsafe_allow_html=True)
-            st.markdown(f'<p style="font-size:2.0rem; font-weight:700; color:#1565C0; margin:0;">{pga_asb14:.3f}</p>', unsafe_allow_html=True)
-            st.caption("cm/s²")
+            st.markdown(
+                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGA (cm/s²) : <span style="font-size:2.0rem; font-weight:700; color:#1565C0;">{pga_asb14:.3f}</span></p>', 
+                unsafe_allow_html=True
+            )
         with col_a2:
-            st.markdown(f'<p style="font-size:1.0rem; font-weight:600; color:#1565C0; margin:0;">PGV</p>', unsafe_allow_html=True)
-            st.markdown(f'<p style="font-size:2.0rem; font-weight:700; color:#1565C0; margin:0;">{pgv_asb14:.3f}</p>', unsafe_allow_html=True)
-            st.caption("cm/s")
+            st.markdown(
+                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGV (cm/s) : <span style="font-size:2.0rem; font-weight:700; color:#1565C0;">{pgv_asb14:.3f}</span></p>', 
+                unsafe_allow_html=True
+            )
         
         # KAAH15 with subscript
         st.markdown(
@@ -312,13 +314,15 @@ def main():
         
         col_k1, col_k2 = st.columns(2)
         with col_k1:
-            st.markdown(f'<p style="font-size:1.0rem; font-weight:600; color:#C62828; margin:0;">PGA</p>', unsafe_allow_html=True)
-            st.markdown(f'<p style="font-size:2.0rem; font-weight:700; color:#C62828; margin:0;">{pga_kaah15:.3f}</p>', unsafe_allow_html=True)
-            st.caption("cm/s²")
+            st.markdown(
+                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGA (cm/s²) : <span style="font-size:2.0rem; font-weight:700; color:#C62828;">{pga_kaah15:.3f}</span></p>', 
+                unsafe_allow_html=True
+            )
         with col_k2:
-            st.markdown(f'<p style="font-size:1.0rem; font-weight:600; color:#C62828; margin:0;">PGV</p>', unsafe_allow_html=True)
-            st.markdown(f'<p style="font-size:2.0rem; font-weight:700; color:#C62828; margin:0;">{pgv_kaah15:.3f}</p>', unsafe_allow_html=True)
-            st.caption("cm/s")
+            st.markdown(
+                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333;">PGV (cm/s) : <span style="font-size:2.0rem; font-weight:700; color:#C62828;">{pgv_kaah15:.3f}</span></p>', 
+                unsafe_allow_html=True
+            )
         
         st.markdown("---")
         st.markdown('<p class="section-header">📁 Excel Processor</p>', unsafe_allow_html=True)
