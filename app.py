@@ -48,9 +48,8 @@ st.markdown("""
         font-size: 0.9rem !important;
         font-weight: 500 !important;
     }
-    /* Fix for dark mode - force text colors */
     .output-label {
-        color: #000000 !important;  /* Changed to black for better readability in both modes */
+        color: #000000 !important;
     }
     .output-value-blue {
         color: #1565C0 !important;
@@ -196,6 +195,10 @@ def call_back_excel(mw, vs30, rjb, fm, params_asb14, params_kaah15):
 
 
 def plot_data(ax, outputs_asb14, outputs_kaah15):
+    # Set same font as application
+    plt.rcParams['font.family'] = 'sans-serif'
+    plt.rcParams['font.sans-serif'] = ['Arial', 'Helvetica', 'DejaVu Sans']
+
     periods = np.array([0.03, 0.05, 0.075, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5,
                         0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4])
     y_asb14 = np.array(outputs_asb14[2:20])
@@ -207,13 +210,19 @@ def plot_data(ax, outputs_asb14, outputs_kaah15):
     ax.loglog(periods, y_asb14, 'b-', linewidth=2.5, label='PINN$_{ASB14}$')
     ax.loglog(periods, y_kaah15, 'r-', linewidth=2.5, label='PINN$_{KAAH15}$')
 
-    ax.legend(loc='best', frameon=False, fontsize=16)
-    ax.set_xlabel('T (s)', fontsize=22, fontweight='bold')
-    ax.set_ylabel('PSa (cm/s²)', fontsize=22, fontweight='bold')
+    # Legend font size increased
+    ax.legend(loc='best', frameon=False, fontsize=18)
 
-    # Set x-ticks from 0.03 to 4
+    # Axis labels with larger font
+    ax.set_xlabel('T (s)', fontsize=24, fontweight='bold')
+    ax.set_ylabel('PSa (cm/s²)', fontsize=24, fontweight='bold')
+
+    # X-axis ticks with larger font
     ax.set_xticks([0.03, 0.1, 1, 4])
-    ax.set_xticklabels(['0.03', '0.1', '1', '4'], fontsize=16)
+    ax.set_xticklabels(['0.03', '0.1', '1', '4'], fontsize=20)
+
+    # Y-axis tick font size
+    ax.tick_params(axis='y', labelsize=20)
 
     all_values = np.concatenate([y_asb14, y_kaah15])
     all_values = all_values[all_values > 1e-10]
@@ -225,7 +234,6 @@ def plot_data(ax, outputs_asb14, outputs_kaah15):
         ax.set_ylim(1e-4, 10)
 
     ax.grid(True, which='both', linestyle='--', alpha=0.5, linewidth=0.8)
-    ax.tick_params(labelsize=16)
 
     for spine in ax.spines.values():
         spine.set_linewidth(1.5)
@@ -401,18 +409,18 @@ def main():
                                 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4])
             y_empty = np.ones(len(periods)) * 1e-4
             ax.loglog(periods, y_empty, 'b-', linewidth=0.5, alpha=0.3, label='Ready')
-            ax.set_xlabel('T (s)', fontsize=22, fontweight='bold')
-            ax.set_ylabel('PSa (cm/s²)', fontsize=22, fontweight='bold')
+            ax.set_xlabel('T (s)', fontsize=24, fontweight='bold')
+            ax.set_ylabel('PSa (cm/s²)', fontsize=24, fontweight='bold')
             ax.set_xticks([0.03, 0.1, 1, 4])
-            ax.set_xticklabels(['0.03', '0.1', '1', '4'], fontsize=16)
+            ax.set_xticklabels(['0.03', '0.1', '1', '4'], fontsize=20)
             ax.set_xlim(0.03, 4)
             ax.set_ylim(1e-4, 10)
             ax.grid(True, which='both', linestyle='--', alpha=0.4, linewidth=0.8)
-            ax.tick_params(labelsize=16)
+            ax.tick_params(axis='both', labelsize=20)
             for spine in ax.spines.values():
                 spine.set_linewidth(1.5)
             ax.set_facecolor('#f5f5f5')
-            ax.legend(loc='best', frameon=False, fontsize=16)
+            ax.legend(loc='best', frameon=False, fontsize=18)
 
         st.pyplot(fig)
 
