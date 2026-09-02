@@ -1,4 +1,3 @@
-# app.py
 import streamlit as st
 import numpy as np
 import pandas as pd
@@ -168,16 +167,30 @@ def process_excel_file(df, params_asb14, params_kaah15):
     
     data = df.values
     
-    for i in range(len(data)):
+    # Find start row (skip header if exists)
+    start_row = 0
+    for i in range(min(3, len(data))):
+        try:
+            float(data[i][0])
+            start_row = i
+            break
+        except:
+            start_row = i + 1
+            continue
+    
+    for i in range(start_row, len(data)):
         row = data[i]
-        mw = float(row[0])
-        vs30 = float(row[1])
-        rjb = float(row[2])
-        fm = int(row[3])
-        
-        oa, ok = call_back_excel(mw, vs30, rjb, fm, params_asb14, params_kaah15)
-        results_asb14.append(oa)
-        results_kaah15.append(ok)
+        try:
+            mw = float(row[0])
+            vs30 = float(row[1])
+            rjb = float(row[2])
+            fm = int(row[3])
+            
+            oa, ok = call_back_excel(mw, vs30, rjb, fm, params_asb14, params_kaah15)
+            results_asb14.append(oa)
+            results_kaah15.append(ok)
+        except:
+            continue
     
     return results_asb14, results_kaah15
 
@@ -234,32 +247,49 @@ def main():
         st.subheader("Excel Processor")
         uploaded_file = st.file_uploader("Upload Excel file", type=['xlsx', 'xls'])
         if uploaded_file is not None:
-            df = pd.read_excel(uploaded_file, header=None)
+            # Auto-detect header
+            try:
+                df = pd.read_excel(uploaded_file, header=0)
+                # Check if first row is numeric
+                test_row = df.iloc[0].values
+                float(test_row[0])
+            except:
+                df = pd.read_excel(uploaded_file, header=None)
+            
             st.write(f"Rows: {len(df)}")
             if st.button("Process Excel", use_container_width=True):
                 with st.spinner("Processing..."):
                     results_asb14, results_kaah15 = process_excel_file(df, params_asb14, params_kaah15)
-                    param_names = ['PGA', 'PGV', 'PSa_0.030', 'PSa_0.050', 'PSa_0.075', 'PSa_0.100',
-                                   'PSa_0.150', 'PSa_0.200', 'PSa_0.250', 'PSa_0.300', 'PSa_0.400',
-                                   'PSa_0.500', 'PSa_0.750', 'PSa_1.000', 'PSa_1.500', 'PSa_2.000',
-                                   'PSa_2.500', 'PSa_3.000', 'PSa_3.500', 'PSa_4.000']
-                    input_names = ['Mw', 'VS30', 'RJB', 'FM']
-                    df_asb14 = pd.DataFrame(np.hstack([df.iloc[:, :4].values, np.array(results_asb14)]),
-                                            columns=input_names + param_names)
-                    df_kaah15 = pd.DataFrame(np.hstack([df.iloc[:, :4].values, np.array(results_kaah15)]),
-                                             columns=input_names + param_names)
-                    st.success("Processing complete!")
-                    from io import BytesIO
-                    with BytesIO() as output:
-                        with pd.ExcelWriter(output, engine='openpyxl') as writer:
-                            df_asb14.to_excel(writer, sheet_name='Results_ASB14', index=False)
-                            df_kaah15.to_excel(writer, sheet_name='Results_KAAH15', index=False)
-                        st.download_button(
-                            label="Download Results",
-                            data=output.getvalue(),
-                            file_name="results.xlsx",
-                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                        )
+                    
+                    if len(results_asb14) == 0:
+                        st.error("No valid data rows found. Please check your file format.")
+                    else:
+                        param_names = ['PGA', 'PGV', 'PSa_0.030', 'PSa_0.050', 'PSa_0.075', 'PSa_0.100',
+                                       'PSa_0.150', 'PSa_0.200', 'PSa_0.250', 'PSa_0.300', 'PSa_0.400',
+                                       'PSa_0.500', 'PSa_0.750', 'PSa_1.000', 'PSa_1.500', 'PSa_2.000',
+                                       'PSa_2.500', 'PSa_3.000', 'PSa_3.500', 'PSa_4.000']
+                        input_names = ['Mw', 'VS30', 'RJB', 'FM']
+                        
+                        # Get valid rows
+                        valid_data = df.iloc[:len(results_asb14), :4].values
+                        
+                        df_asb14 = pd.DataFrame(np.hstack([valid_data, np.array(results_asb14)]),
+                                                columns=input_names + param_names)
+                        df_kaah15 = pd.DataFrame(np.hstack([valid_data, np.array(results_kaah15)]),
+                                                 columns=input_names + param_names)
+                        st.success(f"Processing complete! {len(results_asb14)} rows processed.")
+                        
+                        from io import BytesIO
+                        with BytesIO() as output:
+                            with pd.ExcelWriter(output, engine='openpyxl') as writer:
+                                df_asb14.to_excel(writer, sheet_name='Results_ASB14', index=False)
+                                df_kaah15.to_excel(writer, sheet_name='Results_KAAH15', index=False)
+                            st.download_button(
+                                label="Download Results",
+                                data=output.getvalue(),
+                                file_name="results.xlsx",
+                                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                            )
     
     with col2:
         st.subheader("PSa vs Period")
