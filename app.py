@@ -50,7 +50,7 @@ st.markdown("""
     }
     /* Fix for dark mode - force text colors */
     .output-label {
-        color: #333333 !important;
+        color: #000000 !important;  /* Changed to black for better readability in both modes */
     }
     .output-value-blue {
         color: #1565C0 !important;
@@ -62,25 +62,16 @@ st.markdown("""
         color: #1565C0 !important;
         font-size: 1.2rem !important;
         font-weight: 700 !important;
-        margin-bottom: 0.8rem !important;
+        margin-bottom: 1.2rem !important;
         display: block !important;
     }
     .model-name-red {
         color: #C62828 !important;
         font-size: 1.2rem !important;
         font-weight: 700 !important;
-        margin-bottom: 0.8rem !important;
+        margin-top: 1.5rem !important;
+        margin-bottom: 1.2rem !important;
         display: block !important;
-    }
-    /* Fix for dark mode background */
-    .stApp {
-        background-color: #ffffff !important;
-    }
-    /* Force white background for outputs section */
-    .output-section {
-        background-color: #ffffff !important;
-        padding: 0.5rem !important;
-        border-radius: 0.5rem !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -220,6 +211,7 @@ def plot_data(ax, outputs_asb14, outputs_kaah15):
     ax.set_xlabel('T (s)', fontsize=22, fontweight='bold')
     ax.set_ylabel('PSa (cm/s²)', fontsize=22, fontweight='bold')
 
+    # Set x-ticks from 0.03 to 4
     ax.set_xticks([0.03, 0.1, 1, 4])
     ax.set_xticklabels(['0.03', '0.1', '1', '4'], fontsize=16)
 
@@ -309,9 +301,8 @@ def main():
     with col1:
         st.markdown('<p class="section-header">📤 Outputs</p>', unsafe_allow_html=True)
 
-        # ASB14 - with extra margin bottom for spacing
         st.markdown(
-            '<p style="font-size:1.2rem; font-weight:700; color:#1565C0; margin-bottom:1.2rem;">PINN<sub>ASB14</sub></p>',
+            '<p class="model-name-blue">PINN<sub>ASB14</sub></p>',
             unsafe_allow_html=True
         )
 
@@ -321,18 +312,17 @@ def main():
         col_a1, col_a2 = st.columns(2)
         with col_a1:
             st.markdown(
-                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333333;">PGA (cm/s²) : <span style="font-size:2.0rem; font-weight:700; color:#1565C0;">{pga_asb14:.2f}</span></p>',
+                f'<p class="output-label" style="font-size:1.0rem; font-weight:600; margin:0;">PGA (cm/s²) : <span class="output-value-blue" style="font-size:2.0rem; font-weight:700;">{pga_asb14:.2f}</span></p>',
                 unsafe_allow_html=True
             )
         with col_a2:
             st.markdown(
-                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333333;">PGV (cm/s) : <span style="font-size:2.0rem; font-weight:700; color:#1565C0;">{pgv_asb14:.2f}</span></p>',
+                f'<p class="output-label" style="font-size:1.0rem; font-weight:600; margin:0;">PGV (cm/s) : <span class="output-value-blue" style="font-size:2.0rem; font-weight:700;">{pgv_asb14:.2f}</span></p>',
                 unsafe_allow_html=True
             )
 
-        # KAAH15 - with extra margin bottom for spacing
         st.markdown(
-            '<p style="font-size:1.2rem; font-weight:700; color:#C62828; margin-top:1.5rem; margin-bottom:1.2rem;">PINN<sub>KAAH15</sub></p>',
+            '<p class="model-name-red">PINN<sub>KAAH15</sub></p>',
             unsafe_allow_html=True
         )
 
@@ -342,12 +332,12 @@ def main():
         col_k1, col_k2 = st.columns(2)
         with col_k1:
             st.markdown(
-                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333333;">PGA (cm/s²) : <span style="font-size:2.0rem; font-weight:700; color:#C62828;">{pga_kaah15:.2f}</span></p>',
+                f'<p class="output-label" style="font-size:1.0rem; font-weight:600; margin:0;">PGA (cm/s²) : <span class="output-value-red" style="font-size:2.0rem; font-weight:700;">{pga_kaah15:.2f}</span></p>',
                 unsafe_allow_html=True
             )
         with col_k2:
             st.markdown(
-                f'<p style="font-size:1.0rem; font-weight:600; margin:0; color:#333333;">PGV (cm/s) : <span style="font-size:2.0rem; font-weight:700; color:#C62828;">{pgv_kaah15:.2f}</span></p>',
+                f'<p class="output-label" style="font-size:1.0rem; font-weight:600; margin:0;">PGV (cm/s) : <span class="output-value-red" style="font-size:2.0rem; font-weight:700;">{pgv_kaah15:.2f}</span></p>',
                 unsafe_allow_html=True
             )
 
